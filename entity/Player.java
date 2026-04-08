@@ -49,28 +49,33 @@ public class Player extends Entity{
         worldX = gp.tileSize * 23;
         worldY = gp.tileSize * 21;
         speed = 4;
-        direction= "down";
+        directionX = "null";
+        directionY = "null";
+        lastDirectionX = "null";
+        lastDirectionY = "null";
     }
 
     public void getPlayerImage() {
 
+        right0 = setup("playerright0");
         right1 = setup("playerright1");
         right2 = setup("playerright2");
         right3 = setup("playerright3");
         right4 = setup("playerright4");
-        rightidle = setup("playerrightidle");
 
+        left0 = setup("playerleft0");
         left1 = setup("playerleft1");
         left2 = setup("playerleft2");
         left3 = setup("playerleft3");
         left4 = setup("playerleft4");
-        leftidle = setup("playerleftidle");
 
+        backRight0 = setup("playerBackRight0");
         backRight1 = setup("playerBackRight1");
         backRight2 = setup("playerBackRight2");
         backRight3 = setup("playerBackRight3");
         backRight4 = setup("playerBackRight4");
 
+        backLeft0 = setup("playerBackLeft0");
         backLeft1 = setup("playerBackLeft1");
         backLeft2 = setup("playerBackLeft2");
         backLeft3 = setup("playerBackLeft3");
@@ -95,21 +100,26 @@ public class Player extends Entity{
     }
 
     public void update() {
-
+        directionX = "null";
+        directionY = "null";
+        
         if(keyH.upPressed || keyH.downPressed || keyH.leftPressed || keyH.rightPressed){
 
             if(keyH.upPressed){
-                direction = "up";
+                directionY = "up";
             }
-            else if(keyH.downPressed){
-                direction = "down";
+            if(keyH.downPressed){
+                directionY = "down";
             }
-            else if(keyH.leftPressed){
-                direction = "left";
+            if(keyH.leftPressed){
+                directionX = "left";
             }
-            else if(keyH.rightPressed){
-                direction = "right";
+            if(keyH.rightPressed){
+                directionX = "right";
             }
+
+            lastDirectionX = directionX;
+            lastDirectionY = directionY;
 
             //Check tile collison
             collisionOn = false;
@@ -121,21 +131,38 @@ public class Player extends Entity{
 
             //If collision is false, player can move, vice versa
             if(collisionOn == false) {
-                switch(direction) {
-                    case "up":
-                        worldY -= speed;
-                        break;
-                    case "down":
-                        worldY += speed;
-                        break;
-                    case "left":
-                        worldX -= speed;
-                        break;
-                    case "right":
-                        worldX += speed;
-                        break;
+                if(directionY == "up" && directionX == "null") {
+                    worldY -= speed;
+                }
+                if(directionY == "down" && directionX == "null") {
+                    worldY += speed;
+                }
+                if(directionY == "null" && directionX == "left") {
+                    worldX -= speed;
+                }
+                if(directionY == "null" && directionX == "right") {
+                    worldX += speed;
+                }
+                if(directionY == "up" && directionX == "left") {
+                    worldY -= speed * ratio;
+                    worldX -= speed * ratio;
+                }
+                if(directionY == "up" && directionX == "right") {
+                    worldY -= speed * ratio;
+                    worldX += speed * ratio;
+                }
+                if(directionY == "down" && directionX == "left") {
+                    worldY += speed * ratio;
+                    worldX -= speed * ratio;
+                }
+                if(directionY == "down" && directionX == "right") {
+                    worldY += speed * ratio;
+                    worldX += speed * ratio;
                 }
             }
+
+
+            
 
             spriteCounter++;
 
@@ -147,6 +174,7 @@ public class Player extends Entity{
         } 
         else {
             spriteNum = 0;   // idle state  
+
         }
     }
     
@@ -197,39 +225,75 @@ public class Player extends Entity{
 
        BufferedImage image = null;
 
-       switch(direction){
-            case "up":
-                if(spriteNum == 0) image = backRight2;
-                if(spriteNum == 1) image = backRight1;
-                if(spriteNum == 2) image = backRight2;
-                if(spriteNum == 3) image = backRight3;
-                if(spriteNum == 4) image = backRight4;
-                break;
+        if(directionX == "null" && directionY == "null") {
+            if(lastDirectionY == "null" && lastDirectionX == "null") image = right0;
+            if(lastDirectionY == "up" && lastDirectionX == "null") image = backRight0;
+            if(lastDirectionY == "down" && lastDirectionX == "null") image = right0;
+            if(lastDirectionY == "null" && lastDirectionX == "left") image = left0;
+            if(lastDirectionY == "null" && lastDirectionX == "right") image = right0;
+            if(lastDirectionY == "up" && lastDirectionX == "left") image = backLeft0;
+            if(lastDirectionY == "up" && lastDirectionX == "right") image = backRight0;
+            if(lastDirectionY == "down" && lastDirectionX == "left") image = left0;
+            if(lastDirectionY == "down" && lastDirectionX == "right") image = right0;
+        }
+        if(directionY == "up" && directionX == "null") {
+            if(spriteNum == 0) image = backRight0;
+            if(spriteNum == 1) image = backRight1;
+            if(spriteNum == 2) image = backRight2;
+            if(spriteNum == 3) image = backRight3;
+            if(spriteNum == 4) image = backRight4;
+        }
+        if(directionY == "down" && directionX == "null") {
+            if(spriteNum == 0) image = right0;
+            if(spriteNum == 1) image = right1;
+            if(spriteNum == 2) image = right2;
+            if(spriteNum == 3) image = right3;
+            if(spriteNum == 4) image = right4;
+        }
+        if(directionY == "null" && directionX == "left") {
+            if(spriteNum == 0) image = left0;
+            if(spriteNum == 1) image = left1;
+            if(spriteNum == 2) image = left2;
+            if(spriteNum == 3) image = left3;
+            if(spriteNum == 4) image = left4;
+        }
+        if(directionY == "null" && directionX == "right") {
+            if(spriteNum == 0) image = right0;
+            if(spriteNum == 1) image = right1;
+            if(spriteNum == 2) image = right2;
+            if(spriteNum == 3) image = right3;
+            if(spriteNum == 4) image = right4;
+        }
+        if(directionY == "up" && directionX == "left") {
+            if(spriteNum == 0) image = backLeft0;
+            if(spriteNum == 1) image = backLeft1;
+            if(spriteNum == 2) image = backLeft2;
+            if(spriteNum == 3) image = backLeft3;
+            if(spriteNum == 4) image = backLeft4;
+        }
+        if(directionY == "up" && directionX == "right") {
+            if(spriteNum == 0) image = backRight0;
+            if(spriteNum == 1) image = backRight1;
+            if(spriteNum == 2) image = backRight2;
+            if(spriteNum == 3) image = backRight3;
+            if(spriteNum == 4) image = backRight4;
+        }
+        if(directionY == "down" && directionX == "left") {
+            if(spriteNum == 0) image = left0;
+            if(spriteNum == 1) image = left1;
+            if(spriteNum == 2) image = left2;
+            if(spriteNum == 3) image = left3;
+            if(spriteNum == 4) image = left4;
+        }
+        if(directionY == "down" && directionX == "right") {
+            if(spriteNum == 0) image = right0;
+            if(spriteNum == 1) image = right1;
+            if(spriteNum == 2) image = right2;
+            if(spriteNum == 3) image = right3;
+            if(spriteNum == 4) image = right4;
+        }
+        
 
-            case "down":
-                if(spriteNum == 0) image = right3;
-                if(spriteNum == 1) image = right1;
-                if(spriteNum == 2) image = right2;
-                if(spriteNum == 3) image = right3;
-                if(spriteNum == 4) image = right4;
-                break;
-
-            case "left":
-                if(spriteNum == 0) image = leftidle;
-                if(spriteNum == 1) image = left1;
-                if(spriteNum == 2) image = left2;
-                if(spriteNum == 3) image = left3;
-                if(spriteNum == 4) image = left4;
-                break;
-
-            case "right":
-                if(spriteNum == 0) image = rightidle;
-                if(spriteNum == 1) image = right1;
-                if(spriteNum == 2) image = right2;
-                if(spriteNum == 3) image = right3;
-                if(spriteNum == 4) image = right4;
-                break;
-       }
         g2.drawImage(image, screenX, screenY,null);
 
         //draw hitbox if "H" key is pressed

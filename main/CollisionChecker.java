@@ -32,7 +32,7 @@ public class CollisionChecker {
 
         int tileNum1, tileNum2;
 
-        switch(entity.direction){
+        switch(entity.directionY){
             case "up":
                 //to get current pixel position of sprite
                 entityTopRow = (entityTopWorldY - entity.speed)/gp.tileSize; 
@@ -52,6 +52,11 @@ public class CollisionChecker {
                     entity.collisionOn = true;
                 }
                 break;
+            case "null":
+                break;
+        }
+
+        switch(entity.directionX){
             case "left":
                 entityLeftCol = (entityLeftWorldX - entity.speed)/gp.tileSize;    
                 tileNum1 = gp.tileM.mapTileNum[entityLeftCol][entityTopRow];
@@ -67,6 +72,8 @@ public class CollisionChecker {
                 if(gp.tileM.tile[tileNum1].collision == true || gp.tileM.tile[tileNum2].collision == true) {
                     entity.collisionOn = true;
                 }
+                break;
+            case "null":
                 break;
         }
     }
@@ -88,7 +95,7 @@ public class CollisionChecker {
                 gp.obj[i].solidArea.x = gp.obj[i].worldX + gp.obj[i].solidArea.x;
                 gp.obj[i].solidArea.y = gp.obj[i].worldY + gp.obj[i].solidArea.y;
 
-                switch(entity.direction) {
+                switch(entity.directionY) {
                     case "up":
                         entity.solidArea.y -= entity.speed;
                         if(entity.solidArea.intersects(gp.obj[i].solidArea)) {
@@ -111,6 +118,9 @@ public class CollisionChecker {
                             }
                         }
                         break;
+                }
+
+                switch(entity.directionX) {
                     case "left":
                         entity.solidArea.x -= entity.speed;
                         if(entity.solidArea.intersects(gp.obj[i].solidArea)) {
@@ -134,6 +144,8 @@ public class CollisionChecker {
                         }
                         break;
                 }
+
+
                 entity.solidArea.x = entity.solidAreaDefaultX;
                 entity.solidArea.y = entity.solidAreaDefaultY;
                 gp.obj[i].solidArea.x = gp.obj[i].solidAreaDefaultX;
