@@ -1,23 +1,17 @@
 package object;
 
-import java.io.IOException;
-
-import javax.imageio.ImageIO;
 import main.GamePanel;
+import entity.Entity;
 
-public class OBJ_Key extends SuperObject {
+public class OBJ_Key extends Entity {
     
     GamePanel gp;
 
     public OBJ_Key(GamePanel gp) {
-        name = "Key";
-        try {
-            image = ImageIO.read(getClass().getResourceAsStream("/res/objects/key.png"));
-            uTool.scaleImage(image, gp.tileSize, gp.tileSize);
+        super(gp);
 
-        }catch(IOException e) {
-            e.printStackTrace();
-        }
+        name = "Key";
+        right0 = setup("/res/objects/key.png");
 
         
     }

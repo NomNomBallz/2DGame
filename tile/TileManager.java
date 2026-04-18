@@ -5,7 +5,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.BufferedReader;
 import java.awt.image.BufferedImage;
-
+import java.awt.Color;
 
 import javax.imageio.ImageIO;
 
@@ -87,6 +87,7 @@ public class TileManager {
             setup(46, "BrickWallTM", true);
             setup(47, "BrickWallTR", true);
             setup(48, "tree01", true);
+            setup(49, "grassFallPit", false);
 
     }
 
@@ -161,6 +162,11 @@ public class TileManager {
                worldY + (gp.tileSize)> gp.player.worldY - gp.player.screenY && 
                worldY - (gp.tileSize)< gp.player.worldY + gp.player.screenY ) {
                     g2.drawImage(tile[tileNum].image, screenX, screenY, null);
+
+                    /*if(gp.keyH.checkInteractArea == true) {
+                    g2.setColor(Color.red);
+                    g2.drawRect(screenX + gp.eHandler.eventRect.x, screenY + gp.eHandler.eventRect.y, gp.eHandler.eventRect.width, gp.eHandler.eventRect.height);
+                    }*/
                 }
             
             worldCol++;

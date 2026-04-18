@@ -5,13 +5,20 @@ import java.awt.event.KeyListener;
 
 public class KeyHandler implements KeyListener{
 
-    public boolean upPressed, downPressed, leftPressed, rightPressed;
+    GamePanel gp;
+    public boolean upPressed, downPressed, leftPressed, rightPressed, interactPressed, nextDialoguePressed;
     
     //DEBUG
-    boolean checkDrawTime = false;
-    public boolean checkHitBox = false;
+    public boolean checkDrawTime = false;
     public boolean checkPlayTime = false;
+
+    public boolean checkSolidArea = false;
+    public boolean checkInteractArea = false;
     
+    public KeyHandler(GamePanel gp) {
+        this.gp = gp;
+    }
+
     @Override
     public void keyTyped(KeyEvent e) {
 
@@ -22,31 +29,64 @@ public class KeyHandler implements KeyListener{
         
         int code = e.getKeyCode(); //get key that is pressed
 
-        if(code == KeyEvent.VK_W) {
+        //PLAY STATE
+        if(gp.gameState == gp.playState){
+
+            if(code == KeyEvent.VK_W) {
             upPressed = true;
+            }
+            if(code == KeyEvent.VK_S) {
+                downPressed = true;
+            }
+            if(code == KeyEvent.VK_A) {
+                leftPressed = true;
+            }
+            if(code == KeyEvent.VK_D) {
+                rightPressed = true; 
+            }
+            if(code == KeyEvent.VK_E) {
+                interactPressed = true;
+            }
+            if(code == KeyEvent.VK_ESCAPE) {
+                gp.gameState = gp.pauseState;
+ 
+            }
+
+            //DEBUG
+            if(code == KeyEvent.VK_T) {
+                checkDrawTime = !checkDrawTime;
+                checkPlayTime = !checkPlayTime;
+            }
+            if(code == KeyEvent.VK_H) {
+                checkSolidArea = !checkSolidArea;
+                checkInteractArea = !checkInteractArea;
+            }
+
         }
 
-        if(code == KeyEvent.VK_S) {
-            downPressed = true;
+        //PAUSE STATE
+        else if(gp.gameState == gp.pauseState) {
+            if(code == KeyEvent.VK_ESCAPE) {
+                gp.gameState = gp.playState;
+ 
+            }
         }
 
-        if(code == KeyEvent.VK_A) {
-            leftPressed = true;
-        }
+        //DIALOGUE STATE
+        else if(gp.gameState == gp.dialogueState) {
+            if(code == KeyEvent.VK_ESCAPE) {
+                gp.gameState = gp.playState;
+                System.out.println("ESC pressed");
 
-        if(code == KeyEvent.VK_D) {
-            rightPressed = true;
+            }
+            if(code == KeyEvent.VK_E) {
+                nextDialoguePressed = true;
+                System.out.println("next dialogue pressed");
+            }
             
         }
 
-        //DEBUG
-        if(code == KeyEvent.VK_T) {
-            checkDrawTime = !checkDrawTime;
-            checkPlayTime = !checkPlayTime;
-        }
-        if(code == KeyEvent.VK_H) {
-            checkHitBox = !checkHitBox;
-        }
+        
     }
 
 
@@ -69,6 +109,11 @@ public class KeyHandler implements KeyListener{
 
         if(code == KeyEvent.VK_D) {
             rightPressed = false;
+            
+        }
+
+        if(code == KeyEvent.VK_E) {
+            interactPressed = false;
             
         }
     }

@@ -4,20 +4,22 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 
 import javax.swing.JPanel;
 
 import entity.Player;
+import entity.Entity;
 
 import tile.TileManager;
-
-import object.SuperObject;
 
 public class GamePanel extends JPanel implements Runnable {
 
     //SCREEN SETTINGS
     final int originalTileSize = 16; //16*16 tile typhical size of 2D game  sprites 
-    final int scale = 3; //16*3 cuz 16px is too small
+    public final int scale = 3; //16*3 cuz 16px is too small
 
     public final int tileSize = originalTileSize * scale;
     public final int maxScreenCol = 16;
@@ -35,18 +37,28 @@ public class GamePanel extends JPanel implements Runnable {
 
     //Instantiate system objects
     TileManager tileM = new TileManager(this);
-    KeyHandler keyH = new KeyHandler();
+    public KeyHandler keyH = new KeyHandler(this);
     Sound music = new Sound();
     Sound sfx = new Sound();
     public CollisionChecker cChecker = new CollisionChecker(this);
     public AssetSetter aSetter = new AssetSetter(this);
     public UI ui = new UI(this, keyH);
+    public EventChecker eChecker = new EventChecker(this);
+    public InteractChecker iChecker = new InteractChecker(this);
     Thread gameThread;
 
     //Instantiate Entity and Object objects
     public Player player = new Player(this, keyH);
-    public SuperObject obj[] = new SuperObject[10];
+    public Entity obj[] = new Entity[10];
+    public Entity npc[] = new Entity[10];
+    ArrayList<Entity> entityList = new ArrayList<>();
 
+
+    // Game State
+    public int gameState;
+    public final int playState = 1;
+    public final int pauseState = 2;
+    public final int dialogueState = 3;
 
     public GamePanel() {
 
@@ -60,8 +72,10 @@ public class GamePanel extends JPanel implements Runnable {
     public void setupGame() {
         
         aSetter.setObject();
-
+        aSetter.setNPC();
         playMusic(0);
+        stopMusic();
+        gameState = playState;
 
     }
 
@@ -141,7 +155,33 @@ public class GamePanel extends JPanel implements Runnable {
 
     public void update() {
 
-        player.update();
+        if(gameState == playState) {
+            //PLAYER
+            player.update();
+            //NPC
+            for(int i = 0; i < npc.length; i++) {
+                if(npc[i] != null) {
+                    npc[i].update();
+                }
+            }
+        }
+        if(gameState == pauseState) {
+            //nothing
+        }
+        if(gameState == dialogueState) {
+            if(keyH.nextDialoguePressed == true) {
+                if(player.npcTarget != 999) {
+                    npc[player.npcTarget].speak();
+                }
+                else{
+                    gameState = playState;
+                }
+
+                keyH.nextDialoguePressed = false;
+            
+
+        }
+    }
 
     }
 
@@ -159,15 +199,42 @@ public class GamePanel extends JPanel implements Runnable {
         //TILE
         tileM.draw(g2); //make tile comes first because player is above the tile layer
 
-        //OBJECT
+        //ADD ENTITIES TO THE LIST
+        entityList.add(player);
+
+        for(int i = 0; i < npc.length; i++) {
+            if(npc[i] != null) {
+                entityList.add(npc[i]);
+            }
+
+        }
+
         for(int i = 0; i < obj.length; i++) {
-            if(obj[i] != null){
-                obj[i].draw(g2, this);
+            
+            if(obj[i] != null) {
+                entityList.add(obj[i]);
             }
         }
 
-        //PLAYER
-        player.draw(g2);
+        //SORT
+        Collections.sort(entityList, new Comparator<Entity>() {
+
+            @Override
+            public int compare(Entity e1, Entity e2) {
+
+                int e1Feet = e1.worldY + e1.solidArea.y + e1.solidArea.height;
+                int e2Feet = e2.worldY + e2.solidArea.y + e2.solidArea.height;
+                return Integer.compare(e1Feet, e2Feet);
+            }
+        });
+
+        //DRAW ENTITIES
+        for(int i = 0; i < entityList.size(); i++) {
+            entityList.get(i).draw(g2);
+        }
+
+        //EMPTY ENTITY LIST
+        entityList.clear();
 
         //UI
         ui.draw(g2);
@@ -180,6 +247,7 @@ public class GamePanel extends JPanel implements Runnable {
             g2.drawString("Draw Time: " + passed, 10, 400);
             System.out.println("Draw Time: " + passed);
         }
+
         
         
 

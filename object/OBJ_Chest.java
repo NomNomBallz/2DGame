@@ -5,19 +5,16 @@ import java.io.IOException;
 import javax.imageio.ImageIO;
 
 import main.GamePanel;
+import entity.Entity;
 
-public class OBJ_Chest extends SuperObject {
+public class OBJ_Chest extends Entity {
     
     GamePanel gp;
 
     public OBJ_Chest(GamePanel gp) {
+        super(gp);
         name = "Chest";
-        try {
-            image = ImageIO.read(getClass().getResourceAsStream("/res/objects/chest.png"));
-            uTool.scaleImage(image, gp.tileSize, gp.tileSize);
-
-        }catch(IOException e) {
-            e.printStackTrace();
-        }
+        right0 = setup("/res/objects/chest.png");
+        
     }
 }
